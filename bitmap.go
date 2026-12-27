@@ -13,7 +13,7 @@ const maxEdges = 300000
 
 // BitmapToPDF traces a transparent PNG with a small palette. The caller
 // should keep the original bitmap when the image exceeds the tracing budget.
-func BitmapToPDF(ctx context.Context, data []byte) ([]byte, error) {
+func BitmapToPDF(ctx context.Context, data []byte, size ...PageSize) ([]byte, error) {
 	if e := ctx.Err(); e != nil {
 		return nil, e
 	}
@@ -141,7 +141,7 @@ func BitmapToPDF(ctx context.Context, data []byte) ([]byte, error) {
 		}
 		ops.WriteString("f*\n")
 	}
-	return pdf(w, h, ops.Bytes())
+	return pdf(w, h, ops.Bytes(), size...)
 }
 
 type boundary struct {

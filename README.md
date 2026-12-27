@@ -23,3 +23,5 @@ Keep the original image for fallback. PNG tracing drops alpha values up to 8 and
 The 2 MiB SVG subset uses integer viewport dimensions, absolute uppercase M, L, C, Z commands, whitespace-separated coordinates, nonzero fills and six-digit RGB colours. Close every subpath. Omit XML declarations, styling, transforms, text, references and scripts. Use MatchesPreview with the original decoded image to check the crop and approximate visible appearance before accepting a second representation.
 
 Run `go test -race ./...` and `go test -bench . -benchmem`. Install Poppler for rendered-output tests.
+
+Supply an optional third argument such as `inktrace.PageSize{Width: 100, Height: 50}` to fit the entire source to a specific PDF rectangle. Both dimensions must be positive and at most 14,400 points. For a proportional fit, choose dimensions with the same ratio as the input.

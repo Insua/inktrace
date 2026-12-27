@@ -38,16 +38,30 @@ func setColor(b *bytes.Buffer, rgb uint32) {
 	}
 	b.WriteString("rg\n")
 }
-func pdf(w, h int, ops []byte) ([]byte, error) {
+
+// PageSize sets the PDF dimensions in points. The source fills this rectangle.
+type PageSize struct{ Width, Height float64 }
+
+func pdf(w, h int, ops []byte, size ...PageSize) ([]byte, error) {
 	if len(ops) == 0 {
 		return nil, ErrEmpty
 	}
 	if len(ops) > maxStream {
 		return nil, ErrLimit
 	}
+	pw, ph := float64(w), float64(h)
+	if len(size) > 1 {
+		return nil, ErrInvalid
+	}
+	if len(size) == 1 {
+		pw, ph = size[0].Width, size[0].Height
+		if !(pw > 0 && ph > 0 && pw <= 14400 && ph <= 14400) {
+			return nil, ErrInvalid
+		}
+	}
 	var stream, b bytes.Buffer
 	z, _ := zlib.NewWriterLevel(&stream, zlib.BestSpeed)
-	fmt.Fprintf(z, "1 0 0 -1 0 %d cm\n", h)
+	fmt.Fprintf(z, "%s 0 0 -%s 0 %s cm\n", number(pw/float64(w)), number(ph/float64(h)), number(ph))
 	z.Write(ops)
 	z.Close()
 	b.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
@@ -60,7 +74,7 @@ func pdf(w, h int, ops []byte) ([]byte, error) {
 	b.WriteString("endobj\n")
 	object("/Type /Pages /Kids [3 0 R] /Count 1")
 	b.WriteString("endobj\n")
-	object(fmt.Sprintf("/Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << >> /Contents 4 0 R", w, h))
+	object(fmt.Sprintf("/Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources << >> /Contents 4 0 R", number(pw), number(ph)))
 	b.WriteString("endobj\n")
 	object(fmt.Sprintf("/Length %d /Filter /FlateDecode", stream.Len()))
 	b.WriteString("stream\n")

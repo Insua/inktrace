@@ -49,3 +49,18 @@ func TestPage(t *testing.T) {
 		t.Fatal("inverted")
 	}
 }
+
+func TestSizedPage(t *testing.T) {
+	doc, e := pdf(20, 40, []byte("0 0 20 40 re f\n"), PageSize{100, 50})
+	if e != nil {
+		t.Fatal(e)
+	}
+	img := render(t, doc)
+	if img.Bounds() != image.Rect(0, 0, 300, 150) {
+		t.Fatal(img.Bounds())
+	}
+	r, _, _, _ := img.At(285, 120).RGBA()
+	if r != 0 {
+		t.Fatal("path not scaled")
+	}
+}
